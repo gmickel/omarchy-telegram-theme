@@ -53,6 +53,40 @@ The generated theme package is deliberately retained during uninstall, since
 Telegram may still have its path saved. Select another Telegram theme before
 deleting it.
 
+## Optional Papercraft launcher icon
+
+Use this template with Omarchy 4.6.1 or later versions that support Papercraft
+overrides, and a native Telegram Desktop launcher with `Icon=org.telegram.desktop`.
+Run the following from the repository root while Papercraft is active. The
+checks protect an existing Telegram icon override.
+
+```bash
+(
+  set -e
+  dir="$HOME/.config/omarchy/icons/papercraft"
+  for icon in "$dir/org.telegram.desktop.svg" "$dir/org.telegram.desktop.svg.tpl"; do
+    if [ -e "$icon" ] || [ -L "$icon" ]; then
+      printf 'Existing Telegram icon override: %s\n' "$icon" >&2
+      exit 1
+    fi
+  done
+  install -Dm644 extras/papercraft/org.telegram.desktop.svg.tpl \
+    "$dir/org.telegram.desktop.svg.tpl"
+  omarchy icons set papercraft
+)
+```
+
+Omarchy redraws the launcher icon when the theme changes. The add-on can be
+used on its own and leaves Telegram's chat wallpaper untouched.
+
+To remove the add-on while Papercraft is active, remove the template you
+installed and redraw the set.
+
+```bash
+rm -- "$HOME/.config/omarchy/icons/papercraft/org.telegram.desktop.svg.tpl"
+omarchy icons set papercraft
+```
+
 ## How it works
 
 Omarchy 4 builds a staged theme, atomically moves it to
